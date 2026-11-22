@@ -284,7 +284,6 @@ void InsoleFlatten::Run() {
 
 	// Move the normals and the UV from the vertices to the edges
 	out->UpdateNormals(true, true, false);
-
 	out->outline.Clear();
 	out->outline.ExtractOutline(*out);
 	// At this point the insole-outline has also the XY coordinates in UV.
@@ -329,6 +328,7 @@ void InsoleFlatten::Run() {
 		}
 
 		Exporter ex("/tmp/insoleflatten.mat");
+		ex.Add(static_cast<Geometry&>(out->outline), "O");
 		ex.WriteMatrix(M1);
 		ex.WriteMatrix(M2);
 	}

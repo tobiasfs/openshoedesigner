@@ -33,6 +33,7 @@
 #include <sstream>
 #include <stdexcept>
 
+#include "../../3D/FilePLY.h"
 HeelExtractInsole::HeelExtractInsole() {
 	out = std::make_shared<Insole>();
 	debug = std::make_shared<Matrix>();
@@ -127,16 +128,18 @@ void HeelExtractInsole::Run() {
 		Exporter ex("/tmp/tri_areas.mat");
 		ex.Add(areas, "areas");
 		ex.Add(nlength, "nlength");
+		ex.Add(*out, "O");
 	}
+
 #endif
 
 	out->UpdateNormals(true, true, false);
 	out->outline.Clear();
 
-	// Fixing and sorting is already done here, so that insole and insoleFlat
-	// have the same vertex-ordering.
+	// Fixing and sorting has to be done here, so that insole and insoleFlat
+	// have later the same vertex-ordering.
 	out->Fix();
-	out->Sort(); // This mitigates, that EnergyRelease::InitByUniformDimension is broken for certain edge-cases.
+//	out->Sort();
 
 #ifdef DEBUG
 	{
@@ -189,8 +192,16 @@ void HeelExtractInsole::Run() {
 //		}
 //		DEBUGOUT << "debug filled with " << outline.Size() << " values.\n";
 
-//		FileSTL stl("/tmp/insole.stl");
-//		stl.Write(*out);
+		{
+			FilePLY ply("/tmp/extract.ply");
+			ply.meshlabCompatibilityMode = true;
+			ply.Write(*out);
+		}
+		{
+			Exporter ex("/tmp/extract.mat");
+			ex.Add(static_cast<Geometry&>(*out), "O");
+		}
+
 	}
 #endif
 

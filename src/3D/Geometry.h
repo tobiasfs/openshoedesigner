@@ -539,11 +539,11 @@ public:
 	 * }
 	 * ~~~~~
 	 *
-	 * \param maxErrorsPerType  How many errors to report to std::cerr before
-	 * 						    moving to the next problem-type
 	 * \param checkWellOrdering Additional check if the vertices in edges and
 	 *                          Triangles are ordered ascending. Needs to be
 	 *                          turned off for checking some polygon structures.
+	 * \param maxErrorsPerType  How many errors to report to std::cerr before
+	 * 						    moving to the next problem-type
 	 * \return True, if there are no errors in the geometry.
 	 */
 	bool PassedSelfCheck(bool checkWellOrdering = false,

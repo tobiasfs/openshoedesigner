@@ -111,20 +111,21 @@ bool ObjectLoad::HasToRun() {
 }
 
 void ObjectLoad::Run() {
+	DEBUGOUT << "\tLoading: " << filename->GetString() << "\n";
 	std::filesystem::path filepath(filename->GetString());
 	std::string extension = filepath.extension().string();
 	for (auto &ch : extension)
 		ch = std::tolower(ch);
 
 	if (extension.compare(".dxf") == 0) {
-		FileDXF obj(filename->GetString());
+		FileDXF dxf(filename->GetString());
 		out->Clear();
-		obj.Read(*out);
+		dxf.Read(*out);
 	}
 	if (extension.compare(".gts") == 0) {
-		FileGTS obj(filename->GetString());
+		FileGTS gts(filename->GetString());
 		out->Clear();
-		obj.Read(*out);
+		gts.Read(*out);
 	}
 	if (extension.compare(".obj") == 0) {
 		FileOBJ obj(filename->GetString());
@@ -132,9 +133,9 @@ void ObjectLoad::Run() {
 		obj.Read(*out);
 	}
 	if (extension.compare(".ply") == 0) {
-		FilePLY stl(filename->GetString());
+		FilePLY ply(filename->GetString());
 		out->Clear();
-		stl.Read(*out);
+		ply.Read(*out);
 	}
 	if (extension.compare(".stl") == 0) {
 		FileSTL stl(filename->GetString());

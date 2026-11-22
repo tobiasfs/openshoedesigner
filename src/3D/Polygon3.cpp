@@ -36,6 +36,7 @@
 #include <sstream>
 #include <cassert>
 
+#include "../math/Exporter.h"
 #include "OpenGL.h"
 
 using std::swap;
@@ -100,8 +101,9 @@ void Polygon3::ExtractOutline(const Geometry &other) {
 			continue;
 		const Geometry::Vertex &v0 = other.GetEdgeVertex(n, 0);
 		const Geometry::Vertex &v1 = other.GetEdgeVertex(n, 1);
-		Vector3 rot = (v0 - center) * (v1 - v0);
-		//FIXME For importing insoles, this code break without the rotation recalculation. Fix the importers.
+		//FIXME To get the loop-sorting to work, the edge orientation has to be determined from the attached triangle. An edge could be oriented any way as without an triangle its normal vector could point anywhere.
+		//FIXME The rotation algorithm works only for polygons, that are strictly convex.
+//		Vector3 rot = (v0 - center) * (v1 - v0);
 //		if (rot.z > 0.0)
 			AddEdge(v0, v1);
 //		else
@@ -111,8 +113,13 @@ void Polygon3::ExtractOutline(const Geometry &other) {
 	}
 	CopyPropertiesFrom(other);
 	paintEdges = true;
+	Exporter ex("/tmp/extract.mat");
+	ex.Add(static_cast<Geometry&>(*this), "R");
 	Join();
+	ex.Add(static_cast<Geometry&>(*this), "J");
 	SortLoop();
+	ex.Add(static_cast<Geometry&>(*this), "S");
+	ex.Close();
 }
 
 void Polygon3::SortLoop() {
@@ -133,7 +140,7 @@ void Polygon3::SortLoop() {
 		return lhs.vb < rhs.vb;
 	};
 	std::sort(e.begin(), e.end(), edge_less);
-
+//	return;
 	// Count how many edges connect to a vertex.
 	std::vector<size_t> connections(v.size(), 0);
 	for (const Edge &ed : e)
@@ -2525,7 +2532,9 @@ bool Polygon3::PassedPlaneCheck(size_t maxErrorsPerType) const {
 		for (size_t idx1 = idx0 + 1; idx1 < tcount; idx1++) {
 			const Triangle &t1 = t[idx1];
 
-			if (t0.va == t1.va && t0.vb == t1.vb && t0.vc == t1.vc) {
+			if ((t0.va == t1.va || t0.va == t1.vb || t0.va == t1.vc)
+					&& (t0.vb == t1.va || t0.vb == t1.vb || t0.vb == t1.vc)
+					&& (t0.vc == t1.va || t0.vc == t1.vb || t0.vc == t1.vc)) {
 				std::cerr << "The triangle " << idx0
 						<< " contains the same vertices (" << t0.va << ", "
 						<< t0.vb << ", and " << t0.vc << ") as triangle "

@@ -65,6 +65,12 @@ private:
 	Geometry::Vertex Diff(Geometry::Vertex a, const Geometry::Vertex &b) const;
 	double Dist(const Geometry::Vertex &a, const Geometry::Vertex &b) const;
 	Geometry::Vertex Normal(Geometry::Vertex a) const;
+
+	/**\brief Intersect the line loop between the points a and b.
+	 *
+	 * For a given edge loop the line a-b is intersected at relDistance from a
+	 * to b. The intersection-points are returned in an Intersection object.
+	 */
 	Polygon3::Intersections Intersect(const Geometry &geo,
 			const Geometry::Vertex &a, const Geometry::Vertex &b,
 			double relDistance) const;

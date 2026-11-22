@@ -926,6 +926,20 @@ void Geometry::Fix() {
 		ed.Fix();
 	for (Triangle &tri : t)
 		tri.Fix();
+	for (size_t eidx = 0; eidx < e.size(); eidx++) {
+		Edge &ed = e[eidx];
+		if (ed.trianglecount != 1)
+			continue;
+		const Triangle &tri = t[ed.ta];
+		const size_t eva = ed.GetVertexIndex(0);
+		const size_t evb = ed.GetVertexIndex(1);
+		const size_t tva = tri.GetVertexIndex(0);
+		const size_t tvb = tri.GetVertexIndex(1);
+		const size_t tvc = tri.GetVertexIndex(2);
+		if ((eva == tva && evb == tvc) || (eva == tvb && evb == tva)
+				|| (eva == tvc && evb == tvb))
+			ed.flip = !ed.flip;
+	}
 }
 
 void Geometry::Sort() {
@@ -1618,26 +1632,27 @@ bool Geometry::PassedSelfCheck(bool checkWellOrdering,
 
 void Geometry::CalculateNormals() {
 	// Zero vertex normals
-	for (Vertex &ve : v)
-		ve.n = { 0, 0, 0 };
+	for (Vertex &vert : v)
+		vert.n = { 0, 0, 0 };
 
 	// Start with triangle normals
-	for (Triangle &t : this->t) {
+	for (Triangle &tri : this->t) {
+		const Vertex &va = v[tri.GetVertexIndex(0)];
+		const Vertex &vb = v[tri.GetVertexIndex(1)];
+		const Vertex &vc = v[tri.GetVertexIndex(2)];
 
-		const double x1 = (v[t.vb].x - v[t.va].x);
-		const double y1 = (v[t.vb].y - v[t.va].y);
-		const double z1 = (v[t.vb].z - v[t.va].z);
-		const double x2 = (v[t.vc].x - v[t.vb].x);
-		const double y2 = (v[t.vc].y - v[t.vb].y);
-		const double z2 = (v[t.vc].z - v[t.vb].z);
+		const double x1 = (vb.x - va.x);
+		const double y1 = (vb.y - va.y);
+		const double z1 = (vb.z - va.z);
+		const double x2 = (vc.x - vb.x);
+		const double y2 = (vc.y - vb.y);
+		const double z2 = (vc.z - vb.z);
 		Vector3 temp(y1 * z2 - y2 * z1, z1 * x2 - z2 * x1, x1 * y2 - x2 * y1);
-		if (t.flip)
-			temp = -temp;
 		temp.Normalize();
-		t.n = temp;
-//		v[t.va].n += temp;
-//		v[t.vb].n += temp;
-//		v[t.vc].n += temp;
+		tri.n = temp;
+//		va.n += temp;
+//		vb.n += temp;
+//		vc.n += temp;
 	}
 	for (Edge &ed : e) {
 		// For edges connected to triangles:

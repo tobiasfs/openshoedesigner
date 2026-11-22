@@ -31,6 +31,7 @@
 #include <sstream>
 #include <stdexcept>
 
+#include "../../3D/BoundingBox.h"
 InsoleAnalyze::InsoleAnalyze() {
 	insole_out = std::make_shared<Insole>();
 	insoleFlat_out = std::make_shared<Insole>();
@@ -182,6 +183,16 @@ void InsoleAnalyze::Run() {
 	// For all calculations below, the insoleFlat is assumed to have Z=0
 	// for all vertices.
 
+	// Check the outline geometry consistency
+	if (!insoleFlat_out->outline.PassedSelfCheck()) {
+		std::ostringstream err;
+		err << __FILE__ << ":" << __LINE__ << ":";
+		err << GetName() << "::" << __FUNCTION__ << " -";
+		err << "The insoleFlat_out->outline did not pass the self-check.";
+		throw std::runtime_error(err.str());
+	}
+	insoleFlat_out->outline.SortLoop();
+
 	// Find longest distance in insoleFlat outline.
 	auto dist = [](double a, double b) {
 		return sqrt(a * a + b * b);
@@ -244,6 +255,16 @@ void InsoleAnalyze::Run() {
 			|| r6.positive.empty() || r6.negative.empty() || r8.positive.empty()
 			|| r8.negative.empty()) {
 		std::ostringstream err;
+		BoundingBox bb;
+		for (size_t idx = 0; idx < insoleFlat_out->outline.CountVertices();
+				idx++) {
+			bb.Insert(insoleFlat_out->outline[idx]);
+		}
+
+		Exporter ex("/tmp/failing_intersections.mat");
+		ex.Add(static_cast<Geometry&>(insoleFlat_out->outline), "I");
+		ex.Close();
+
 		err << __FILE__ << ":" << __LINE__ << ":" << GetName() << "::"
 				<< __FUNCTION__ << " -";
 		err
@@ -662,6 +683,7 @@ Polygon3::Intersections InsoleAnalyze::Intersect(const Geometry &geo,
 			dir.y *= F;
 		}
 	}
+	const double epsilon = 1e-9;
 	Polygon3::Intersections ret;
 	for (size_t idx = 0; idx < geo.CountEdges(); idx++) {
 		const Geometry::Vertex &vert0 = geo.GetEdgeVertex(idx, 0);
@@ -670,10 +692,10 @@ Polygon3::Intersections InsoleAnalyze::Intersect(const Geometry &geo,
 		Vector3 v1(vert1.x - a.x, vert1.y - a.y);
 		const double h0 = v0.x * dir.x + v0.y * dir.y;
 		const double h1 = v1.x * dir.x + v1.y * dir.y;
-		if (h0 <= relDistance && h1 > relDistance)
+		if (h0 <= relDistance + epsilon && h1 > relDistance - epsilon)
 			ret.positive.push_back(
 					vert0.Interp(vert1, (relDistance - h0) / (h1 - h0)));
-		if (h0 >= relDistance && h1 < relDistance)
+		if (h0 >= relDistance - epsilon && h1 < relDistance + epsilon)
 			ret.negative.push_back(
 					vert0.Interp(vert1, (relDistance - h0) / (h1 - h0)));
 	}

@@ -53,6 +53,8 @@ void Exporter::Add(const Geometry &geo, const std::string &name) {
 	std::string nameNZ = name_ + "nz";
 	std::string nameU = name_ + "u";
 	std::string nameV = name_ + "v";
+	std::string nameE = name_ + "e";
+	std::string nameT = name_ + "t";
 
 	Matrix Mx(nameX, geo.CountVertices(), 1);
 	Matrix My(nameY, geo.CountVertices(), 1);
@@ -62,6 +64,8 @@ void Exporter::Add(const Geometry &geo, const std::string &name) {
 	Matrix Mnz(nameNZ, geo.CountVertices(), 1);
 	Matrix Mu(nameU, geo.CountVertices(), 1);
 	Matrix Mv(nameV, geo.CountVertices(), 1);
+	Matrix Me(nameE, geo.CountEdges(), 2);
+	Matrix Mt(nameT, geo.CountTriangles(), 3);
 	for (size_t n = 0; n < geo.CountVertices(); n++) {
 		Mx[n] = geo[n].x;
 		My[n] = geo[n].y;
@@ -72,6 +76,17 @@ void Exporter::Add(const Geometry &geo, const std::string &name) {
 		Mu[n] = geo[n].u;
 		Mv[n] = geo[n].v;
 	}
+	for (size_t n = 0; n < geo.CountEdges(); n++) {
+		const Geometry::Edge &ed = geo.GetEdge(n);
+		Me(n, 0) = ed.GetVertexIndex(0);
+		Me(n, 1) = ed.GetVertexIndex(1);
+	}
+	for (size_t n = 0; n < geo.CountTriangles(); n++) {
+		const Geometry::Triangle &tri = geo.GetTriangle(n);
+		Mt(n, 0) = tri.GetVertexIndex(0);
+		Mt(n, 1) = tri.GetVertexIndex(1);
+		Mt(n, 2) = tri.GetVertexIndex(2);
+	}
 	WriteMatrix(Mx);
 	WriteMatrix(My);
 	WriteMatrix(Mz);
@@ -80,6 +95,8 @@ void Exporter::Add(const Geometry &geo, const std::string &name) {
 	WriteMatrix(Mnz);
 	WriteMatrix(Mu);
 	WriteMatrix(Mv);
+	WriteMatrix(Me);
+	WriteMatrix(Mt);
 }
 
 void Exporter::Add(const DependentVector &vector, const std::string &name) {
